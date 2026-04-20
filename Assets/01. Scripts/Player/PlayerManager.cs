@@ -1,4 +1,6 @@
+using System;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Scripting.APIUpdating;
@@ -17,6 +19,20 @@ public class PlayerManager : MonoBehaviour
 
     public float moveSpeed;
     public float rotationSpeed;
+
+    private Enums.States _currentState;
+    public Enums.States CurrentState
+    {
+        get => _currentState;
+        set
+        {
+            if (_currentState == value)
+                return;
+
+            _currentState = value;
+            OnChangeState(_currentState);
+        }
+    }
 
     private void Awake()
     {
@@ -47,6 +63,11 @@ public class PlayerManager : MonoBehaviour
             Quaternion newRotation = Quaternion.LookRotation(_moveDir);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, newRotation, rotationSpeed * Time.deltaTime);
 
+            CurrentState = Enums.States.Move;
+        }
+        else
+        {
+            CurrentState = Enums.States.Idle; // setter안에 로직 실행을 위해 프로퍼티 정의
         }
 
         // 캐릭터 y 고정
@@ -55,5 +76,19 @@ public class PlayerManager : MonoBehaviour
         transform.position = pos;
     }
 
+    private void OnChangeState(Enums.States state)
+    {
+        switch (state)
+        {
+            case Enums.States.Idle:
+                _anim.CrossFade(AnimHash.IDLE, 0.1f);
+                break;
+            case Enums.States.Move:
+                _anim.CrossFade(AnimHash.MOVE, 0.05f);
+                break;
+            default:
+                break;
+        }
+    }
 
 }
